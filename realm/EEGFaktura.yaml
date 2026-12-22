@@ -37,9 +37,11 @@ maxDeltaTimeSeconds: 43200
 quickLoginCheckMilliSeconds: 1000
 minimumQuickLoginWaitSeconds: 60
 
-# Ereignisse speichern: nur Anmeldung, Abmeldung, Passwort-/Profil-/Credential-Änderungen und
-# Sperren (nicht jeden Token-Austausch); Admin-Änderungen ohne Inhalt. Aufbewahrung je 90 Tage
-# (Benutzer-Events: eventsExpiration, Admin-Events: attributes.adminEventsExpiration).
+# Ereignisse speichern: nur Anmeldung, Abmeldung, Passwort-/Profil-/Credential-Änderungen,
+# Sperren und den Entzug einer Zustimmung (nicht jeden Token-Austausch); Admin-Änderungen ohne
+# Inhalt. REVOKE_GRANT: Entzug in der Kontoverwaltung, Nachweis der Weisung der EEG an VFEEG für
+# registrierte Anbieter; die Erteilung steht im LOGIN-Ereignis (consent=consent_granted).
+# Aufbewahrung je 90 Tage (Benutzer-Events: eventsExpiration, Admin-Events: attributes.adminEventsExpiration).
 # Bruteforce: Trade-off — wer einen Benutzernamen kennt, kann das Konto mit Fehlversuchen
 # vorübergehend sperren (max. 15 min); keine Dauersperre.
 eventsEnabled: true
@@ -64,6 +66,7 @@ enabledEventTypes:
   - REMOVE_CREDENTIAL
   - REMOVE_CREDENTIAL_ERROR
   - USER_DISABLED_BY_TEMPORARY_LOCKOUT
+  - REVOKE_GRANT
 adminEventsEnabled: true
 adminEventsDetailsEnabled: false
 
