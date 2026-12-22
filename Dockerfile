@@ -21,6 +21,8 @@ FROM quay.io/keycloak/keycloak:26.8.4 AS builder
 # Enable health and metrics support
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
+# SCIM API (default since 26.8) is not used; switched off as a build option, set in both stages
+ENV KC_FEATURES_DISABLED=scim-api
 
 # Configure a database vendor
 ENV KC_DB=postgres
@@ -44,6 +46,7 @@ COPY themes/ /opt/keycloak/themes/
 
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
+ENV KC_FEATURES_DISABLED=scim-api
 ENV KC_DB=postgres
 ENV KC_DB_URL=jdbc:postgresql://eegfaktura-postgresql:5432/keycloak
 ENV KEYCLOAK_ADMIN=admin

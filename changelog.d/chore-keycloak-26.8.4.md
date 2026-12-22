@@ -10,3 +10,8 @@
 - **Login theme: error pages without a client context answered 500** (261005-ca6): `template.ftl` read
   `client.description` without guarding `client`; e.g. the reset-credentials page opened without a login session
   now shows the error page instead of a server error.
+
+### Changed
+- **SCIM API switched off** (`KC_FEATURES_DISABLED=scim-api`, build option in both image stages): Keycloak 26.8 enables
+  it by default; eegfaktura does not use it. Checked locally: `SCIM_API` listed as disabled, the SCIM endpoint answers
+  404, login unchanged.
