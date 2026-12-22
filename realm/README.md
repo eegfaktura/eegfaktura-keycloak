@@ -17,8 +17,11 @@ Entscheidung: **ADR-0009** (platform-Repo). Treiber: **ADR-0008** (Keycloak-pro-
 - **Bruteforce:** temporäre Sperre nach 10 Fehlversuchen, wachsend bis 15 min, keine Dauersperre.
 - **Bruteforce, Trade-off:** wer einen Benutzernamen kennt, kann das Konto mit Fehlversuchen
   vorübergehend sperren; zwei Fehlversuche innerhalb 1 s sperren für 60 s (Keycloak-Default).
-- **Events:** nur Anmeldung/Abmeldung, Passwort-, Profil- und Credential-Änderungen, Sperren
-  (`enabledEventTypes`); Admin-Ereignisse ohne Inhalt. Je 90 Tage (`eventsExpiration`,
+- **Events:** nur Anmeldung/Abmeldung, Passwort-, Profil- und Credential-Änderungen, Sperren und
+  der Entzug einer Zustimmung in der Kontoverwaltung (`REVOKE_GRANT`, Detail `revoked_client`)
+  (`enabledEventTypes`); Admin-Ereignisse ohne Inhalt. Eine Zustimmung im Login-Dialog steht im
+  `LOGIN`-Ereignis (Detail `consent=consent_granted`), ein Entzug durch einen Admin im Admin-Ereignis
+  (`users/<id>/consents/<client>`). Je 90 Tage (`eventsExpiration`,
   `attributes.adminEventsExpiration`). Events enthalten Benutzer-ID und IP-Adresse.
 - **User-Profile-Kopie:** jeder Apply überschreibt das Profil des Realms (Default von KC 26.7.4 +
   Policy); im UI ergänzte Attribute gehen verloren.
