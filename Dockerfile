@@ -16,11 +16,13 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 
-FROM quay.io/keycloak/keycloak:26.7.5 AS builder
+FROM quay.io/keycloak/keycloak:26.8.4 AS builder
 
 # Enable health and metrics support
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
+# SCIM API (default since 26.8) is not used; switched off as a build option, set in both stages
+ENV KC_FEATURES_DISABLED=scim-api
 
 # Configure a database vendor
 ENV KC_DB=postgres
@@ -28,7 +30,7 @@ ENV KC_DB=postgres
 WORKDIR /opt/keycloak
 RUN /opt/keycloak/bin/kc.sh build
 
-FROM quay.io/keycloak/keycloak:26.7.5
+FROM quay.io/keycloak/keycloak:26.8.4
 LABEL org.vfeeg.vendor="Verein zur Förderung von Erneuerbaren Energiegemeinschaften"
 LABEL org.vfeeg.image.authors="eegfaktura@vfeeg.org"
 LABEL org.opencontainers.image.vendor="Verein zur Förderung von Erneuerbaren Energiegemeinschaften"
@@ -37,13 +39,14 @@ LABEL org.opencontainers.image.title="eegfaktura-keycloak"
 LABEL org.opencontainers.image.description="EEG Faktura keycloak auth"
 LABEL org.opencontainers.image.licenses=AGPL-3.0
 LABEL org.opencontainers.image.source=https://github.com/eegfaktura/eegfaktura-keycloak
-LABEL org.opencontainers.image.base.name=quay.io/keycloak/keycloak:26.7.5
+LABEL org.opencontainers.image.base.name=quay.io/keycloak/keycloak:26.8.4
 LABEL description="EEG Faktura keycloak auth"
 COPY --from=builder /opt/keycloak/ /opt/keycloak/
 COPY themes/ /opt/keycloak/themes/
 
 ENV KC_HEALTH_ENABLED=true
 ENV KC_METRICS_ENABLED=true
+ENV KC_FEATURES_DISABLED=scim-api
 ENV KC_DB=postgres
 ENV KC_DB_URL=jdbc:postgresql://eegfaktura-postgresql:5432/keycloak
 ENV KEYCLOAK_ADMIN=admin
