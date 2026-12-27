@@ -11,6 +11,15 @@ README); the release moves them here.
 
 ## [Unreleased]
 
+## [1.0.5] – 2026-12-27
+
+### Added
+- **Revoking a consent is recorded** (konzepte#43, E16): the realm now stores the event `REVOKE_GRANT` (detail
+  `revoked_client`) when a person removes an application's access in the account console. Together with the
+  `LOGIN` event (detail `consent=consent_granted`) and the admin event for a revocation by an admin, Keycloak now
+  records both granting and revoking the consent for a registered provider, which documents the community's
+  instruction to VFEEG. Kept 90 days like all events. The running instances get the event type by kcadm (see the PR).
+
 ### Changed
 - **CI: the security scan restores the sbt cache** (shared `security-scan.yml`, synced from eegfaktura-testbench). Its
   "Build dependencies" job started sbt without a cache and fetched sbt and the build's plugins from Maven Central on every
@@ -31,12 +40,33 @@ README); the release moves them here.
   only change is the CHANGELOG, such as the release PR, skip the image build and the checks (PR checks, security
   scan, Snyk Code; the weekly schedules still run). Tag pushes still build. A release promotes
   the image of the last commit before the release PR; it has the same content.
+- **CHANGELOG entries as one file per pull request in `changelog.d/`** (decided 2026-12-14): pull requests no longer
+  conflict at `[Unreleased]`; the release folds the files into this CHANGELOG (format in `changelog.d/README.md`). CI
+  skips commits that change only `CHANGELOG.md` and `changelog.d/` (release pull requests), as before for
+  `CHANGELOG.md` alone.
+- **SCIM API switched off** (`KC_FEATURES_DISABLED=scim-api`, build option in both image stages): Keycloak 26.8 enables
+  it by default; eegfaktura does not use it. Checked locally: `SCIM_API` listed as disabled, the SCIM endpoint answers
+  404, login unchanged.
+
+### Fixed
+- **Login theme: error pages without a client context answered 500** (261005-ca6): `template.ftl` read
+  `client.description` without guarding `client`; e.g. the reset-credentials page opened without a login session
+  now shows the error page instead of a server error.
+- **CI also pushes the image with the tag `sha-<short commit>`** (platform#206), like the other components. The preview and
+  feature-environment deployments pin exactly this tag; it did not exist, so they could not pull the image.
 
 ### Security
 - **CI: the release workflow pins its actions by commit SHA** (eegfaktura-dev tracking W-261028-mm6). `rolling-release.yml`
   builds and pushes the shipped image, but used floating tags (`@v4`, `@v3`, …); a moved tag ran in the job that holds
   the push credentials. Now every action is pinned to a commit, the same SHAs `pr-checks.yml` and `security-scan.yml` already
   use where the action is the same, otherwise the commit the floating tag pointed to on 2026-10-28.
+- **Keycloak base image `quay.io/keycloak/keycloak:26.7.5` → `26.8.4-0`** (release and image 2026-12-21, fixed build tag: `26.8.4`
+  itself moves with each rebuild): security fixes
+  of 26.8.0–26.8.4 that the 26.7 line does not get (security relevant — the open item is tracked privately). Checked
+  locally as an upgrade of a 26.7.5 database: migration runs, `admin-cli` gets the new `kc-admin-api` scope (Admin
+  API audience check since 26.8.2), the service account of `admin-cli` still reaches the Admin API (admin-backend),
+  login page and consent dialog render in the `eegfaktura-ui` theme, the consent is stored and logged, and
+  keycloak-config-cli 6.4.0-26.0.5 applies the realm again. Realm file unchanged.
 
 ## [1.0.4] – 2026-10-28
 
