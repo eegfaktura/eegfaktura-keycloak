@@ -1,5 +1,6 @@
 ### Security
-- **Keycloak base image `quay.io/keycloak/keycloak:26.7.5` → `26.8.4`** (release and image 2026-12-21): security fixes
+- **Keycloak base image `quay.io/keycloak/keycloak:26.7.5` → `26.8.4-0`** (release and image 2026-12-21, fixed build tag: `26.8.4`
+  itself moves with each rebuild): security fixes
   of 26.8.0–26.8.4 that the 26.7 line does not get (security relevant — the open item is tracked privately). Checked
   locally as an upgrade of a 26.7.5 database: migration runs, `admin-cli` gets the new `kc-admin-api` scope (Admin
   API audience check since 26.8.2), the service account of `admin-cli` still reaches the Admin API (admin-backend),
