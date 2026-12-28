@@ -163,7 +163,9 @@ clients:
     attributes:
       access.token.lifespan: "3600"
     protocolMappers:
-      # tenant single-valued (direct-grant-Tokens)
+      # tenant als flaches Array: backend (ProtectApi) liest []string. admin-backend speichert EINEN Wert mit
+      # der Liste als JSON-Text (["RC1","RC2"]); single-valued + JSON gibt genau diese Liste aus. NICHT
+      # multivalued/aggregate: das ergaebe [["RC1"]], und die Services weisen das Token ab (README).
       - name: tenantIds
         protocol: openid-connect
         protocolMapper: oidc-usermodel-attribute-mapper
@@ -171,7 +173,7 @@ clients:
           user.attribute: tenant
           claim.name: tenant
           multivalued: "false"
-          jsonType.label: String
+          jsonType.label: JSON
           access.token.claim: "true"
           id.token.claim: "true"
           userinfo.token.claim: "true"

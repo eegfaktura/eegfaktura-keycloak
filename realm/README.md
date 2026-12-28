@@ -29,6 +29,25 @@ Entscheidung: **ADR-0009** (platform-Repo). Treiber: **ADR-0008** (Keycloak-pro-
   aufgesetzt. Dort sind User Profile, Bruteforce und Events seit 2026-10-17 per kcadm gesetzt
   (gleiche Werte).
 
+## `tenant` am API-Client
+Der Mapper `tenantIds` von `at.ourproject.vfeeg.api` ist single-valued und JSON-typisiert. Er gibt den ersten Wert des
+Attributs `tenant` als JSON aus; geprüft mit Keycloak 26.8.4 und config-cli 6.4.0-26.0.5:
+
+| Attribut `tenant` | Claim | |
+|---|---|---|
+| ein Wert `["RC1","RC2"]` (so schreibt es admin-backend) | `["RC1","RC2"]` | richtig |
+| je EEG ein Wert `"RC1"`, `"RC2"` | `"RC1"` (Text, nur der erste) | backend weist ab |
+| `RC1` ohne Anführungszeichen (im UI eingetragen) | kein Wert | alle weisen ab |
+
+**Vor dem Umstellen einer laufenden Instanz:**
+1. Den Mapper der Instanz ansehen; steht er schon auf JSON, ist nichts zu tun.
+2. Die Attribute der Konten prüfen, die den API-Client verwenden. Andere Formen als die erste zuerst umschreiben, sonst
+   verliert ein Konto den Zugang, das bisher mit `RC1` als Text bei energystore durchkam.
+3. Nur den Typ des Claims von String auf JSON ändern, dann mit einem echten API-Konto backend `/master/masterdata` und
+   energystore `/query/rawdata` aufrufen. Zurück: den Typ wieder auf String stellen.
+
+Speichert admin-backend künftig je EEG einen Wert, muss dieser Mapper gleichzeitig auf multivalued umgestellt werden.
+
 ## Was es ersetzt
 | Bisher (drei driftende Artefakte) | Neu |
 |---|---|
